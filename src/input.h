@@ -30,8 +30,11 @@ class Input : protected Pointers {
     const std::string whitespace = " \t\f\v\n\r";
 
     std::string input_file;
-
     std::string command;
+
+  private:
+
+    int narg;
     std::vector<std::string> args;
 
     int echo_console;
@@ -45,13 +48,22 @@ class Input : protected Pointers {
 
   private:
 
-    auto echo() -> void;
-    auto boundary() -> void;
-    auto material() -> void;
-    auto mesh() -> void;
-    auto variable() -> void;
+    //auto boundary() -> void;
+    //auto geometry() -> void;
 
-}; // class Input
+    auto echo() -> void;
+    auto dynamics() -> void;
+    auto material_cmd() -> void;
+    //auto mesh_cmd() -> void;
+    auto variable_cmd() -> void;
+    auto model_eos() -> void;
+    auto insert() -> void;
+    auto dump() -> void;
+    auto report() -> void;
+    auto run_cmd() -> void;
+
+};
+
 } // namespace KO_NS
 
 #endif

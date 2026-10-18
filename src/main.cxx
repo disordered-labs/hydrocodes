@@ -6,6 +6,8 @@
 
 #include "ko.h"
 
+#include "input.h"
+
 #include <cstdlib>
 #include <exception>
 #include <memory>
@@ -21,7 +23,7 @@ auto main(int argc, char **argv) -> int
 {
   try {
     auto ko = std::make_unique<KO>(argc, argv);
-    ko->run();
+    ko->input->file();
     return EXIT_SUCCESS;
   } catch (const std::exception &mesg) {
     std::print(stderr, "\nERROR: {}\n", mesg.what());

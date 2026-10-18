@@ -9,7 +9,7 @@
 
 namespace KO_NS {
 
-// Source location
+// Source file and line
 
 #define FLERR __FILE__, __LINE__
 

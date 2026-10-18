@@ -19,7 +19,11 @@ class Pointers {
       ko(ptr),
       error(ptr->error),
       universe(ptr->universe),
-      input(ptr->input) {}
+      input(ptr->input),
+      timer(ptr->timer),
+      domain(ptr->domain),
+      mesh(ptr->mesh),
+      update(ptr->update) {}
 
     Pointers() = delete;
     Pointers(const Pointers &) = default;
@@ -34,8 +38,13 @@ class Pointers {
     Error *&error;
     Universe *&universe;
     Input *&input;
+    Timer *&timer;
+    Domain *&domain;
+    Mesh *&mesh;
+    Update *&update;
 
-}; // class Pointers
+};
+
 } // namespace KO_NS
 
 #endif

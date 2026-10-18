@@ -6,11 +6,16 @@
 
 #include "ko.h"
 
-#include "array.h"
+#include "domain.h"
+#include "eos_model.h"
 #include "error.h"
 #include "input.h"
 #include "macros.h"
+#include "mesh.h"
+#include "strength_model.h"
+#include "timer.h"
 #include "universe.h"
+#include "update.h"
 #include "version.h"
 
 #include <cstdlib>
@@ -35,19 +40,17 @@ using namespace KO_NS;
 // -------------------------------------------------------------------------- //
 
 KO::KO(int argc, char **argv) :
-  error(nullptr), universe(nullptr), input(nullptr)
+  error(nullptr), universe(nullptr), input(nullptr),
+  timer(nullptr), domain(nullptr), mesh(nullptr),
+  update(nullptr)
 {
   std::string message;
   std::string_view option;
   int iarg, shift;
   int console_flag, echo_flag, help_flag, input_flag, logfile_flag;
 
-  // Initialize fundamental classes
-
   error = new Error(this);
   universe = new Universe(this);
-
-  // Process command-line arguments with error checking
 
   console_flag = 0;
   echo_flag = 0;
@@ -98,8 +101,6 @@ KO::KO(int argc, char **argv) :
     }
   }
 
-  // Post-processing configuration
-
   if (console_flag) {
     universe->set_console(argv[console_flag]);
   } else {
@@ -118,8 +119,6 @@ KO::KO(int argc, char **argv) :
     input = new Input(this, argc, argv);
   }
 
-  // Startup information to console and logfile
-
   message = std::format("KO ({})\n", KO_VERSION);
 
   if (universe->console()) {
@@ -129,8 +128,6 @@ KO::KO(int argc, char **argv) :
   if (universe->logfile()) {
     std::print(universe->logfile(), "{}", message);
   }
-
-  // If help_flag is set, print help message and exit with success status
 
   if (help_flag) {
     help(argv[0]);
@@ -144,6 +141,10 @@ KO::KO(int argc, char **argv) :
 
 KO::~KO()
 {
+  delete update;
+  delete mesh;
+  delete domain;
+  delete timer;
   delete input;
   delete universe;
   delete error;
@@ -159,13 +160,6 @@ KO::~KO()
 
 // -------------------------------------------------------------------------- //
 
-auto KO::run() -> void
-{
-  input->file();
-}
-
-// -------------------------------------------------------------------------- //
-
 
 /* --------------------------------------------------------------------------
    Private functions
@@ -176,6 +170,10 @@ auto KO::run() -> void
 
 auto KO::create() -> void
 {
+  timer = new Timer(this);
+  domain = new Domain(this);
+  mesh = new Mesh(this);
+  update = new Update(this);
 }
 
 // -------------------------------------------------------------------------- //
